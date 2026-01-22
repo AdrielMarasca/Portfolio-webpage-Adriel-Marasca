@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    <link rel="stylesheet" href="src/styles/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <title>Portfolio Adriel Marasca</title>
+</head>
+
+<body>
+    <!-- HEADER FIXO -->
+    <header id="navbar">
+        <nav>
+            <div class="nav-container">
+                <!-- Logo e Nome -->
+                <div class="nav-brand">
+                    <i class="fa-solid fa-user-tie" id="icon-user"></i>
+                    <span>Adriel Marasca</span>
+                </div>
+                
+                <!-- Menu Desktop -->
+                <ul id="nav-list" class="nav-list desktop">
+                    <li class="nav-item active"><a href="#home">Sobre</a></li>
+                    <li class="nav-item"><a href="#escolaridade">Escolaridade</a></li>
+                    <li class="nav-item"><a href="#experiencia-prof">Experiência</a></li>
+                    <li class="nav-item"><a href="#projetos">Projetos</a></li>
+                </ul>
+                
+                <!-- Botão Hamburguer Mobile -->
+                <button id="mobile_btn" class="mobile-btn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- Menu Mobile (Dropdown) -->
+            <div id="mobile_menu" class="mobile-menu">
+                <ul id="mobile_nav-list" class="mobile-nav-list">
+                    <li class="nav-item active"><a href="#home">Sobre</a></li>
+                    <li class="nav-item"><a href="#escolaridade">Escolaridade</a></li>
+                    <li class="nav-item"><a href="#experiencia-prof">Experiência</a></li>
+                    <li class="nav-item"><a href="#projetos">Projetos</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- SEÇÃO HOME/HERO -->
+    <section id="home" class="hero-section">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>
+                    <span class="hero-hi">Olá, aqui é o Adriel!</span><br>
+                    <span class="hero-role">Sou Analista de Dados e Economista</span>
+                </h1>
+                <p class="hero-desc">
+                    Apaixonado por tecnologia, dados e soluções inteligentes. Transformo dados em decisões estratégicas e resultados reais para negócios.
+                </p>
+                <div class="hero-actions">
+                    <div class="hero-buttons">
+                        <a href="#projetos" class="btn-dft destaque">Projetos</a>
+                        <a href="tel:+5545998261207" class="btn-dft">Contato</a>
+                    </div>
+                    <div class="hero-social">
+                        <a href="https://www.linkedin.com/in/adrielmarasca/" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="https://github.com/adrielmarasca" target="_blank"><i class="fa-brands fa-github"></i></a>
+                        <a href="https://wa.me/5545998261207" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            <!-- Espaço para imagem futura -->
+            <div class="hero-image-placeholder"></div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO SOBRE MIM -->
+    <section id="sobre-mim" class="section">
+        <h2>Sobre mim</h2>
+        <div class="sobre-content">
+            <p>Olá! Sou Adriel. Minha trajetória acadêmica combina uma base sólida em Economia com especialização em Data Analytics, permitindo unir análise econômica a técnicas avançadas de tratamento e interpretação de dados.</p>
+            <p>Sou graduado em Economia pela Universidade Estadual do Oeste do Paraná (Unioeste), onde desenvolvi competências analíticas, ferramentas de análise de dados como o Pandas e habilidades em inglês, essenciais para atuar em um mercado cada vez mais globalizado.</p>
+            <p>Atualmente, estou cursando uma especialização em Data Analytics pela Universidade Paranaense (Unipar), aprofundando conhecimentos em Python, SQL, Power BI e outras tecnologias voltadas à análise de dados.</p>
+            <p>Essa formação complementar me capacita a transformar dados em insights estratégicos e apoiar decisões orientadas por evidências. Tenho como foco o aprendizado contínuo e a aplicação prática do conhecimento para solucionar desafios complexos de forma eficiente.</p>
+            
+            <div class="habilidades-container">
+                <div class="habilidade-item">
+                    <h3>Habilidades</h3>
+                    <p>Criação de Dashboards, Manipulação de dados, Comunicação Assertiva, Perfil analítico, Focado, Trabalho em equipe</p>
+                </div>
+                <div class="habilidade-item">
+                    <h3>Tecnologias</h3>
+                    <p>Python, PostgreSQL, Power BI, Git, Figma, Excel, MySql Workbench</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO ESCOLARIDADE -->
+    <section id="escolaridade" class="section">
+        <h2>Jornada Acadêmica</h2>
+        <p class="section-subtitle">Minha trajetória acadêmica:</p>
+        
+        <div class="timeline-horizontal">
+            <div class="timeline-card">
+                <h3>2018</h3>
+                <strong>Ensino Médio Completo</strong>
+                <p>Concluí o ensino médio no Colégio Estadual Marcos Cláudio Schuster.</p>
+            </div>
+            <div class="timeline-card">
+                <h3>2019 - 2025</h3>
+                <strong>Graduação em Economia</strong>
+                <p>Iniciei a graduação em Economia pela Universidade Estadual do Oeste do Paraná (Unioeste).</p>
+            </div>
+            <div class="timeline-card">
+                <h3>2024 - Atualmente</h3>
+                <strong>Pós-Graduação em Data Analytics</strong>
+                <p>Iniciei a pós-graduação em Data Analytics pela Universidade Paranaense (Unipar).</p>
+            </div>
+        </div>
+
+        <h2>Cursos complementares</h2>
+        
+        <div class="timeline-horizontal">
+            <div class="timeline-card">
+                <h3>2021</h3>
+                <strong>Python Impressionador – Hashtag Treinamentos</strong>
+                <p>Curso de Python, onde aprendi os fundamentos da linguagem e a utilização de suas bibliotecas (Pandas, Seaborn, Matplotlib etc).</p>
+            </div>
+            <div class="timeline-card">
+                <h3>2023</h3>
+                <strong>Data Science - Primeiros passos (Unioeste)</strong>
+                <p>Concluí o curso de Data Science no qual aprendemos manipulação de dados, estatística e machine learning.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO EXPERIÊNCIA -->
+    <section id="experiencia-prof" class="section">
+        <h2>Experiência Profissional</h2>
+        
+        <div class="timeline">
+            <div class="timeline-item left">
+                <div class="timeline-content">
+                    <h3>2019 - 2021</h3>
+                    <strong>Estagiário - Receita Estadual</strong>
+                    <p>Desempenhei atividades atendimento ao público e inserção de documentos fiscais no sistema.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item right">
+                <div class="timeline-content">
+                    <h3>2021 - 2023</h3>
+                    <strong>Analista Administrativo - Farmácias Estrela</strong>
+                    <p>Desempenhei atividades atendimento ao de ligações, emails, e demais atividades administrativas.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item left">
+                <div class="timeline-content">
+                    <h3>2023-2024</h3>
+                    <strong>Assistente Administrativo - Coopavel</strong>
+                    <p>Atuei como Assistente Administrativo, realizando desenvolvimento de painéis de dados e de informações estratégicas para a unidade em que atuava.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item right">
+                <div class="timeline-content">
+                    <h3>2024 - Atualmente</h3>
+                    <strong>Analista de Suporte Técnico - Wikidados</strong>
+                    <p>Atuo como Analista de Suporte Técnico, responsável por prestar assistência técnica e solucionar dúvidas de usuários.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO PROJETOS -->
+    <section id="projetos" class="section">
+        <h2>Projetos em destaque</h2>
+        
+        <div class="projetos-grid">
+            <div class="projeto-card">
+                <img src="src/images/dash_acoes.png" alt="Dashboard Ações">
+                <h3>Dashboard Ações</h3>
+                <p>Dashboard interativo para análise de ações na bolsa de valores.</p>
+                <span class="projeto-tech">Power BI, Python</span><br>
+                <a href="https://github.com/AdrielMarasca/Dashboard-Acoes" target="_blank">Visualizar</a>
+            </div>
+            
+            <div class="projeto-card">
+                <img src="src/images/Relatório Consolidado de Vendas.png" alt="Relatório Consolidado de Vendas">
+                <h3>Relatório Consolidado de Vendas</h3>
+                <p>Dashboard interativo para análise de vendas.</p>
+                <span class="projeto-tech">Power BI, SQL (SSMS)</span><br>
+                <a href="https://github.com/AdrielMarasca/Dashboard-Acoes" target="_blank">Visualizar</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-social">
+                <a href="https://www.linkedin.com/in/adrielmarasca/" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                <a href="https://github.com/adrielmarasca" target="_blank"><i class="fab fa-github"></i></a>
+            </div>
+            
+            <nav class="footer-nav">
+                <a href="#escolaridade">Minha Jornada</a>
+                <a href="#experiencia-prof">Experiência</a>
+                <a href="#projetos">Projetos</a>
+            </nav>
+            
+            <div class="footer-copy">
+                <p>© Adriel Marasca | Todos os direitos reservados</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="src/js/script.js"></script>
+</body>
+</html>
+
+
+
+
