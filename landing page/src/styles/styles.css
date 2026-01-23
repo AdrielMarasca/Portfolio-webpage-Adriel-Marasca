@@ -109,14 +109,46 @@ h2 {
 }
 
 .nav-list.desktop .nav-item a:hover::after,
+/* Traço fixo APENAS para item ativo */
 .nav-list.desktop .nav-item.active a::after {
-    width: 100%;
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100% !important; /* Força largura total */
+    height: 3px;
+    background: #017732;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    display: block !important; /* Garante visibilidade */
+    opacity: 1 !important; /* Garante opacidade */
 }
+
+/* Traço no hover (apenas se não for ativo) */
+#nav-list .nav-item:not(.active) a:hover::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #017732;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    display: block;
+}
+
+/* Texto colorido para item ativo */
+#nav-list .nav-item.active a {
+    color: #017732;
+}
+
 
 .nav-list.desktop .nav-item a:hover,
 .nav-list.desktop .nav-item.active a {
     color: var(--primary-color);
 }
+
 
 /* Botão Mobile */
 .mobile-btn  {
@@ -205,10 +237,15 @@ h2 {
 
 .mobile-nav-list .nav-item a:hover,
 .mobile-nav-list .nav-item.active a {
-    background: #f5f6fa;
-    color: #017732;
-    border-left-color: #017732;
+    background: #f5f6fa !important;
+    color: #017732 !important;
+    border-left-color: #017732 !important;
     padding-left: 25px;
+}
+
+/* Remove qualquer traço fixo do mobile (se houver) */
+#mobile_nav-list .nav-item a::after {
+    display: none !important;
 }
 
 /* Para telas menores que 768px */

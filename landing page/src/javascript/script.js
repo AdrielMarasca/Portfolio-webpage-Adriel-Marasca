@@ -1,4 +1,4 @@
-// Versão SIMPLIFICADA e FUNCIONAL do menu mobile
+// ===== VERSÃO FINAL - MENU COMPLETO COM SCROLL SPY =====
 $(document).ready(function() {
     console.log('Documento carregado, jQuery funcionando!');
     
@@ -6,6 +6,22 @@ $(document).ready(function() {
     console.log('Elementos encontrados:');
     console.log('#mobile_btn:', $('#mobile_btn').length ? 'EXISTE' : 'NÃO EXISTE');
     console.log('#mobile_menu:', $('#mobile_menu').length ? 'EXISTE' : 'NÃO EXISTE');
+    
+    // ===== FUNÇÃO PARA ATUALIZAR ITEM ATIVO =====
+    function updateActiveMenuItem(sectionId) {
+        // Remove 'active' de todos os itens
+        $('.nav-item').removeClass('active');
+        
+        // Adiciona 'active' ao item correspondente
+        // Usa seletor mais específico para evitar duplicação
+        $(`a[href="#${sectionId}"]`).closest('.nav-item').addClass('active');
+        console.log('Item ativo atualizado para:', sectionId);
+    }
+    
+    // ===== INICIALIZAÇÃO: Remove active duplicado =====
+    // Garante que apenas o primeiro item (Sobre) está ativo no início
+    $('.nav-item').not(':first').removeClass('active');
+    console.log('Active duplicado removido. Apenas "Sobre" está ativo.');
     
     // ===== MENU MOBILE =====
     $('#mobile_btn').on('click', function(e) {
@@ -35,29 +51,34 @@ $(document).ready(function() {
         }
     });
     
-    // ===== FECHAR MENU AO CLICAR EM LINK =====
-    $(document).on('click', '#mobile_nav-list a', function(e) {
+    // ===== NAVEGAÇÃO POR CLIQUE (DESKTOP E MOBILE) =====
+    $(document).on('click', '#nav-list a, #mobile_nav-list a', function(e) {
         e.preventDefault();
+        e.stopPropagation();
         
-        const target = $(this).attr('href');
-        const $targetSection = $(target);
+        const targetHref = $(this).attr('href');
+        const targetId = targetHref.substring(1); // Remove o #
+        const $targetSection = $(targetHref);
         
-        // Fechar menu
-        $('#mobile_menu').removeClass('active');
-        $('#mobile_btn i').removeClass('fa-times').addClass('fa-bars');
-        $('.menu-overlay').remove();
-        $('body').css('overflow', 'auto');
+        console.log('Link clicado:', targetId);
+        
+        // Atualizar item ativo IMEDIATAMENTE
+        updateActiveMenuItem(targetId);
+        
+        // Fechar menu mobile se estiver aberto
+        if ($('#mobile_menu').hasClass('active')) {
+            $('#mobile_menu').removeClass('active');
+            $('#mobile_btn i').removeClass('fa-times').addClass('fa-bars');
+            $('.menu-overlay').remove();
+            $('body').css('overflow', 'auto');
+        }
         
         // Rolar suavemente para a seção
         if ($targetSection.length) {
             $('html, body').animate({
                 scrollTop: $targetSection.offset().top - 80
-            }, 500);
+            }, 600);
         }
-        
-        // Atualizar item ativo
-        $('.nav-item').removeClass('active');
-        $(this).parent().addClass('active');
         
         return false;
     });
@@ -80,44 +101,33 @@ $(document).ready(function() {
         }
     });
     
-    // ===== ATUALIZAR ITEM ATIVO NO DESKTOP =====
-    $('#nav-list a').on('click', function(e) {
-        e.preventDefault();
-        
-        const target = $(this).attr('href');
-        const $targetSection = $(target);
-        
-        // Rolar suavemente
-        if ($targetSection.length) {
-            $('html, body').animate({
-                scrollTop: $targetSection.offset().top - 80
-            }, 500);
-        }
-        
-        // Atualizar item ativo
-        $('.nav-item').removeClass('active');
-        $(this).parent().addClass('active');
-    });
-    
-    // ===== SCROLL SPY =====
+    // ===== SCROLL SPY AVANÇADO =====
     $(window).on('scroll', function() {
         const scrollPos = $(window).scrollTop() + 100;
+        let currentSection = null;
         
+        // Verifica cada seção
         $('section').each(function() {
             const $section = $(this);
             const sectionTop = $section.offset().top;
             const sectionBottom = sectionTop + $section.outerHeight();
+            const sectionId = $section.attr('id');
             
             if (scrollPos >= sectionTop && scrollPos < sectionBottom) {
-                const sectionId = $section.attr('id');
-                
-                // Remover classe active de todos
-                $('.nav-item').removeClass('active');
-                
-                // Adicionar ao link correspondente
-                $(`a[href="#${sectionId}"]`).parent().addClass('active');
+                currentSection = sectionId;
+                return false; // Sai do loop quando encontra a seção
             }
         });
+        
+        // Caso especial: se estiver no topo, usa "home"
+        if (scrollPos < 150) {
+            currentSection = 'home';
+        }
+        
+        // Atualiza o item ativo se encontrou uma seção
+        if (currentSection) {
+            updateActiveMenuItem(currentSection);
+        }
     });
     
     // ===== EFEITO BOTÕES =====
@@ -132,4 +142,46 @@ $(document).ready(function() {
             $(this).css('transform', 'translateY(0)');
         }
     });
+    
+    // ===== DEBUG: Monitorar mudanças =====
+    let lastActive = '';
+    setInterval(function() {
+        const currentActive = $('.nav-item.active a').text();
+        if (currentActive !== lastActive) {
+            console.log('DEBUG - Item ativo mudou para:', currentActive);
+            console.log('Quantidade de itens ativos:', $('.nav-item.active').length);
+            lastActive = currentActive;
+        }
+    }, 1000);
+});
+
+// ===== CORREÇÃO CSS DINÂMICA =====
+$(document).ready(function() {
+    // Adiciona CSS para garantir o comportamento correto
+    const fixCSS = `
+        /* Força apenas UM item ativo */
+        .nav-item.active ~ .nav-item.active {
+            background: red !important;
+        }
+        
+        /* Debug visual */
+        .nav-item.active {
+            position: relative;
+        }
+        
+        .nav-item.active::before {
+            content: "✓ ATIVO";
+            position: absolute;
+            top: -20px;
+            left: 0;
+            font-size: 10px;
+            color: green;
+            background: white;
+            padding: 2px;
+            border-radius: 3px;
+            display: none; /* Altere para 'block' para verificar visualmente */
+        }
+    `;
+    
+    $('head').append(`<style>${fixCSS}</style>`);
 });
