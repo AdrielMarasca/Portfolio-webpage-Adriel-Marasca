@@ -1,187 +1,173 @@
-// ===== VERSÃO FINAL - MENU COMPLETO COM SCROLL SPY =====
-$(document).ready(function() {
-    console.log('Documento carregado, jQuery funcionando!');
-    
-    // ===== DEBUG: Verificar se elementos existem =====
-    console.log('Elementos encontrados:');
-    console.log('#mobile_btn:', $('#mobile_btn').length ? 'EXISTE' : 'NÃO EXISTE');
-    console.log('#mobile_menu:', $('#mobile_menu').length ? 'EXISTE' : 'NÃO EXISTE');
-    
-    // ===== FUNÇÃO PARA ATUALIZAR ITEM ATIVO =====
-    function updateActiveMenuItem(sectionId) {
-        // Remove 'active' de todos os itens
+// ===== REFATORAÇÃO FINAL - MENU COMPLETO COM SCROLL SPY =====
+$(function() {
+    'use strict';
+
+    // ---------- CONSTANTES / CACHE ----------
+    const $window          = $(window);
+    const $body            = $('body');
+    const $mobileBtn       = $('#mobile_btn');
+    const $mobileMenu      = $('#mobile_menu');
+    const $mobileNavLinks  = $('#mobile_nav-list a');
+    const $desktopNavLinks = $('#nav-list a');
+    const $allNavLinks     = $desktopNavLinks.add($mobileNavLinks);
+    const $sections        = $('section');  // assume que cada bloco é <section id="...">
+
+    const HEADER_OFFSET    = () => $('#header').height() || 80; // dinâmico
+    const SCROLL_DEBOUNCE  = 50; // ms (0 para imediato)
+
+    let scrollTimeout;
+
+    // ---------- FUNÇÕES ----------
+
+    // Atualiza item ativo do menu (desktop e mobile sincronizados)
+    function setActiveMenuItem(sectionId) {
+        // Remove de todos
         $('.nav-item').removeClass('active');
-        
-        // Adiciona 'active' ao item correspondente
-        // Usa seletor mais específico para evitar duplicação
+        // Adiciona no link correspondente (usa atributo href="#...")
         $(`a[href="#${sectionId}"]`).closest('.nav-item').addClass('active');
-        console.log('Item ativo atualizado para:', sectionId);
     }
-    
-    // ===== INICIALIZAÇÃO: Remove active duplicado =====
-    // Garante que apenas o primeiro item (Sobre) está ativo no início
-    $('.nav-item').not(':first').removeClass('active');
-    console.log('Active duplicado removido. Apenas "Sobre" está ativo.');
-    
-    // ===== MENU MOBILE =====
-    $('#mobile_btn').on('click', function(e) {
-        e.stopPropagation();
-        e.preventDefault();
-        
-        console.log('Botão hamburguer clicado!');
-        
-        // Alternar menu
-        $('#mobile_menu').toggleClass('active');
-        
-        // Alternar ícone
-        const $icon = $(this).find('i');
-        if ($icon.hasClass('fa-bars')) {
-            $icon.removeClass('fa-bars').addClass('fa-times');
+
+    // Fecha menu mobile e limpa overlay
+    function closeMobileMenu() {
+        if (!$mobileMenu.hasClass('active')) return;
+
+        $mobileMenu.removeClass('active');
+        $mobileBtn.find('i').removeClass('fa-times').addClass('fa-bars');
+        $('.menu-overlay').remove();
+        $body.css('overflow', 'auto');
+    }
+
+    // Abre menu mobile
+    function openMobileMenu() {
+        $mobileMenu.addClass('active');
+        $mobileBtn.find('i').removeClass('fa-bars').addClass('fa-times');
+        // Overlay: só adiciona se não existir
+        if (!$('.menu-overlay').length) {
+            $body.append('<div class="menu-overlay"></div>');
+        }
+        $body.css('overflow', 'hidden');
+    }
+
+    // Alterna menu mobile
+    function toggleMobileMenu() {
+        if ($mobileMenu.hasClass('active')) {
+            closeMobileMenu();
         } else {
-            $icon.removeClass('fa-times').addClass('fa-bars');
+            openMobileMenu();
         }
-        
-        // Adicionar/remover overlay
-        if ($('#mobile_menu').hasClass('active')) {
-            $('body').append('<div class="menu-overlay"></div>');
-            $('body').css('overflow', 'hidden');
-        } else {
-            $('.menu-overlay').remove();
-            $('body').css('overflow', 'auto');
-        }
-    });
-    
-    // ===== NAVEGAÇÃO POR CLIQUE (DESKTOP E MOBILE) =====
-    $(document).on('click', '#nav-list a, #mobile_nav-list a', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        
-        const targetHref = $(this).attr('href');
-        const targetId = targetHref.substring(1); // Remove o #
-        const $targetSection = $(targetHref);
-        
-        console.log('Link clicado:', targetId);
-        
-        // Atualizar item ativo IMEDIATAMENTE
-        updateActiveMenuItem(targetId);
-        
-        // Fechar menu mobile se estiver aberto
-        if ($('#mobile_menu').hasClass('active')) {
-            $('#mobile_menu').removeClass('active');
-            $('#mobile_btn i').removeClass('fa-times').addClass('fa-bars');
-            $('.menu-overlay').remove();
-            $('body').css('overflow', 'auto');
-        }
-        
-        // Rolar suavemente para a seção
-        if ($targetSection.length) {
-            $('html, body').animate({
-                scrollTop: $targetSection.offset().top - 80
-            }, 600);
-        }
-        
-        return false;
-    });
-    
-    // ===== FECHAR MENU AO CLICAR NO OVERLAY =====
-    $(document).on('click', '.menu-overlay', function() {
-        $('#mobile_menu').removeClass('active');
-        $('#mobile_btn i').removeClass('fa-times').addClass('fa-bars');
-        $(this).remove();
-        $('body').css('overflow', 'auto');
-    });
-    
-    // ===== FECHAR MENU COM ESC =====
-    $(document).on('keydown', function(e) {
-        if (e.key === 'Escape' && $('#mobile_menu').hasClass('active')) {
-            $('#mobile_menu').removeClass('active');
-            $('#mobile_btn i').removeClass('fa-times').addClass('fa-bars');
-            $('.menu-overlay').remove();
-            $('body').css('overflow', 'auto');
-        }
-    });
-    
-    // ===== SCROLL SPY AVANÇADO =====
-    $(window).on('scroll', function() {
-        const scrollPos = $(window).scrollTop() + 100;
-        let currentSection = null;
-        
-        // Verifica cada seção
-        $('section').each(function() {
+    }
+
+    // Rola até a seção alvo
+    function scrollToSection(targetHref) {
+        const $target = $(targetHref);
+        if (!$target.length) return;
+        $('html, body').stop(true, true).animate({
+            scrollTop: $target.offset().top - HEADER_OFFSET()
+        }, 600);
+    }
+
+    // Atualiza ativo baseado na rolagem (scroll spy real)
+    function onScrollUpdate() {
+        const scrollTop = $window.scrollTop() + HEADER_OFFSET() + 20; // margem
+
+        let currentId = '';
+
+        $sections.each(function() {
             const $section = $(this);
             const sectionTop = $section.offset().top;
             const sectionBottom = sectionTop + $section.outerHeight();
-            const sectionId = $section.attr('id');
-            
-            if (scrollPos >= sectionTop && scrollPos < sectionBottom) {
-                currentSection = sectionId;
-                return false; // Sai do loop quando encontra a seção
+
+            if (scrollTop >= sectionTop && scrollTop < sectionBottom) {
+                currentId = $section.attr('id');
+                return false; // break loop
             }
         });
-        
-        // Caso especial: se estiver no topo, usa "home"
-        if (scrollPos < 150) {
-            currentSection = 'home';
-        }
-        
-        // Atualiza o item ativo se encontrou uma seção
-        if (currentSection) {
-            updateActiveMenuItem(currentSection);
-        }
-    });
-    
-    // ===== EFEITO BOTÕES =====
-    $('.btn-dft, .hero-social a').on({
-        'mousedown': function() {
-            $(this).css('transform', 'translateY(1px)');
-        },
-        'mouseup': function() {
-            $(this).css('transform', 'translateY(-2px)');
-        },
-        'mouseleave': function() {
-            $(this).css('transform', 'translateY(0)');
-        }
-    });
-    
-    // ===== DEBUG: Monitorar mudanças =====
-    let lastActive = '';
-    setInterval(function() {
-        const currentActive = $('.nav-item.active a').text();
-        if (currentActive !== lastActive) {
-            console.log('DEBUG - Item ativo mudou para:', currentActive);
-            console.log('Quantidade de itens ativos:', $('.nav-item.active').length);
-            lastActive = currentActive;
-        }
-    }, 1000);
-});
 
-// ===== CORREÇÃO CSS DINÂMICA =====
-$(document).ready(function() {
-    // Adiciona CSS para garantir o comportamento correto
-    const fixCSS = `
-        /* Força apenas UM item ativo */
-        .nav-item.active ~ .nav-item.active {
-            background: red !important;
+        if (currentId) {
+            setActiveMenuItem(currentId);
         }
+        // Se não achou nenhuma (ex.: topo antes da primeira seção), mantém a última definida
+    }
+
+    // Debounce para scroll
+    function debouncedScroll() {
+        if (scrollTimeout) clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(onScrollUpdate, SCROLL_DEBOUNCE);
+    }
+
+    // Efeito de clique nos botões
+    function applyButtonEffects() {
+        $('.btn-dft, .hero-social a').on({
+            mousedown: function() { $(this).css('transform', 'translateY(1px)'); },
+            mouseup: function()   { $(this).css('transform', 'translateY(-2px)'); },
+            mouseleave: function(){ $(this).css('transform', 'translateY(0)'); }
+        });
+    }
+
+    // ---------- INICIALIZAÇÃO ----------
+    function init() {
+        // Remove 'active' extra de todos itens, mantendo o primeiro (Sobre)
+        $('.nav-item').not(':first').removeClass('active');
         
-        /* Debug visual */
-        .nav-item.active {
-            position: relative;
+        // Se URL veio com hash, ativa a seção correspondente
+        if (window.location.hash) {
+            const hashId = window.location.hash.substring(1);
+            setActiveMenuItem(hashId);
+            // Pequeno delay para garantir que o DOM esteja posicionado antes de rolar
+            setTimeout(() => scrollToSection(window.location.hash), 100);
         }
+
+        applyButtonEffects();
+
+        // Aciona scroll spy na primeira vez (posição atual)
+        onScrollUpdate();
+    }
+
+    // ---------- EVENTOS ----------
+    function bindEvents() {
+        // Mobile: clique no botão hambúrguer
+        $mobileBtn.on('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleMobileMenu();
+        });
+
+        // Clique em qualquer link de navegação (desktop e mobile)
+        $allNavLinks.on('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const targetHref = $(this).attr('href');
+            const targetId   = targetHref.substring(1);
+
+            setActiveMenuItem(targetId);
+            closeMobileMenu();
+            scrollToSection(targetHref);
+        });
+
+        // Overlay: fecha menu mobile
+        $(document).on('click', '.menu-overlay', function() {
+            closeMobileMenu();
+        });
+
+        // Tecla ESC
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeMobileMenu();
+            }
+        });
+
+        // Scroll spy com debounce
+        $window.on('scroll', debouncedScroll);
         
-        .nav-item.active::before {
-            content: "✓ ATIVO";
-            position: absolute;
-            top: -20px;
-            left: 0;
-            font-size: 10px;
-            color: green;
-            background: white;
-            padding: 2px;
-            border-radius: 3px;
-            display: none; /* Altere para 'block' para verificar visualmente */
-        }
-    `;
-    
-    $('head').append(`<style>${fixCSS}</style>`);
+        // Recalcula offset caso a janela redimensione (opcional)
+        $window.on('resize', function() {
+            // Força atualização do offset dinâmico se houver mudanças
+            // Não precisamos recalcular agora, só na próxima chamada de HEADER_OFFSET()
+        });
+    }
+
+    // ---------- EXECUÇÃO ----------
+    init();
+    bindEvents();
 });

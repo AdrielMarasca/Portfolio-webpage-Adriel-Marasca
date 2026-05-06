@@ -8,7 +8,10 @@
     --text-light: #fff;
     --gray-light: #f5f6fa;
     --shadow: 0 2px 8px rgba(0,0,0,0.1);
+    --shadow-hover: 0 8px 25px rgba(0,0,0,0.15);
     --transition: all 0.3s ease;
+    --radius: 12px;
+    --header-height: 80px;
 }
 
 * {
@@ -20,12 +23,23 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 80px;
+    scroll-padding-top: var(--header-height);
 }
 
 body {
     background-color: var(--gray-light);
     color: var(--text-dark);
+}
+
+/* Reduz animações para quem prefere */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *, *::after, *::before {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }
 
 .container {
@@ -36,7 +50,7 @@ body {
 
 .section {
     padding: 80px 0;
-    scroll-margin-top: 80px;
+    scroll-margin-top: var(--header-height);
 }
 
 h2 {
@@ -51,15 +65,10 @@ h2 {
     position: fixed;
     top: 0;
     width: 100%;
-    background: var(--gray-light);
+    background: var(--dark-bg);
     box-shadow: var(--shadow);
     z-index: 1000;
     padding: 20px 5%;
-}
-
-#navbar nav {
-    display: flex;
-    flex-direction: column;
 }
 
 .nav-container {
@@ -81,6 +90,10 @@ h2 {
     font-size: 1.5rem;
 }
 
+.nav-brand span {
+    color: var(--text-light);
+}
+
 /* Menu Desktop */
 .nav-list.desktop {
     display: flex;
@@ -89,14 +102,15 @@ h2 {
 }
 
 .nav-list.desktop .nav-item a {
-    color: var(--text-dark);
-    text-decoration: none;
+    color: var(--text-light);
     font-weight: 600;
     padding: 8px 0;
     position: relative;
+    text-decoration: none;
     transition: var(--transition);
 }
 
+/* Traço animado (compartilhado) */
 .nav-list.desktop .nav-item a::after {
     content: '';
     position: absolute;
@@ -105,66 +119,37 @@ h2 {
     width: 0;
     height: 3px;
     background: var(--primary-color);
-    transition: width 0.3s;
+    border-radius: 2px;
+    transition: width 0.3s ease;
 }
 
+/* Hover e ativo: traço visível */
 .nav-list.desktop .nav-item a:hover::after,
-/* Traço fixo APENAS para item ativo */
 .nav-list.desktop .nav-item.active a::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100% !important; /* Força largura total */
-    height: 3px;
-    background: #017732;
-    border-radius: 2px;
-    transition: width 0.3s ease;
-    display: block !important; /* Garante visibilidade */
-    opacity: 1 !important; /* Garante opacidade */
-}
-
-/* Traço no hover (apenas se não for ativo) */
-#nav-list .nav-item:not(.active) a:hover::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
     width: 100%;
-    height: 3px;
-    background: #017732;
-    border-radius: 2px;
-    transition: width 0.3s ease;
-    display: block;
 }
 
-/* Texto colorido para item ativo */
-#nav-list .nav-item.active a {
-    color: #017732;
-}
-
-
+/* Cor do texto no hover e ativo */
 .nav-list.desktop .nav-item a:hover,
 .nav-list.desktop .nav-item.active a {
     color: var(--primary-color);
 }
 
-
 /* Botão Mobile */
-.mobile-btn  {
+.mobile-btn {
     display: none;
     background: none;
     border: none;
     cursor: pointer;
     font-size: 1.8rem;
-    color: #222;
+    color: var(--text-light);
     padding: 10px;
     z-index: 1001;
-    transition: all 0.3s ease;
+    transition: var(--transition);
 }
 
 .mobile-btn:hover {
-    color: #017732;
+    color: var(--primary-color);
     transform: scale(1.1);
 }
 
@@ -174,7 +159,6 @@ h2 {
 
 /* Menu Mobile */
 .mobile-menu {
-    display: none;
     position: fixed;
     top: 0;
     right: -100%;
@@ -182,36 +166,33 @@ h2 {
     height: 100vh;
     background: white;
     box-shadow: -2px 0 15px rgba(0,0,0,0.1);
-    padding-top: 80px;
+    padding-top: var(--header-height);
     z-index: 1000;
     transition: right 0.4s cubic-bezier(0.77, 0.2, 0.05, 1.0);
     overflow-y: auto;
 }
 
 .mobile-menu.active {
-    display: block;
     right: 0;
 }
 
-/* Overlay para fundo escuro */
+/* Overlay */
 .menu-overlay {
-    display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: rgba(0,0,0,0.5);
     z-index: 999;
+    display: none;
 }
 
 .menu-overlay.active {
     display: block;
 }
 
+/* Animação de entrada (usada em elementos que aparecem) */
 @keyframes slideDown {
     from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 .mobile-nav-list {
@@ -226,42 +207,31 @@ h2 {
 .mobile-nav-list .nav-item a {
     display: block;
     padding: 15px 20px;
-    color: #222;
+    color: var(--text-dark);
     text-decoration: none;
     font-weight: 600;
     font-size: 1.1rem;
     border-radius: 8px;
-    transition: all 0.3s ease;
+    transition: var(--transition);
     border-left: 4px solid transparent;
 }
 
 .mobile-nav-list .nav-item a:hover,
 .mobile-nav-list .nav-item.active a {
-    background: #f5f6fa !important;
-    color: #017732 !important;
-    border-left-color: #017732 !important;
+    background: var(--gray-light);
+    color: var(--primary-color);
+    border-left-color: var(--primary-color);
     padding-left: 25px;
 }
 
-/* Remove qualquer traço fixo do mobile (se houver) */
-#mobile_nav-list .nav-item a::after {
-    display: none !important;
-}
-
-/* Para telas menores que 768px */
-@media (max-width: 768px) {
-    .mobile-btn {
-        display: block;
-    }
-    
-    .nav-list.desktop {
-        display: none !important;
-    }
+/* Remove qualquer traço do mobile */
+.mobile-nav-list .nav-item a::after {
+    display: none;
 }
 
 /* ===== HERO SECTION ===== */
 .hero-section {
-    padding-top: 140px;
+    padding-top: calc(var(--header-height) + 60px);
     padding-bottom: 80px;
 }
 
@@ -342,7 +312,7 @@ h2 {
     opacity: 0.1;
 }
 
-/* ===== BUTTONS ===== */
+/* ===== BOTÕES ===== */
 .btn-dft {
     display: inline-flex;
     align-items: center;
@@ -351,7 +321,7 @@ h2 {
     background: white;
     color: var(--text-dark);
     border: 2px solid var(--primary-color);
-    border-radius: 12px;
+    border-radius: var(--radius);
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -398,7 +368,7 @@ h2 {
     min-width: 300px;
     background: white;
     padding: 24px;
-    border-radius: 12px;
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
 }
 
@@ -423,7 +393,7 @@ h2 {
     max-width: 350px;
     background: white;
     padding: 30px;
-    border-radius: 12px;
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
     text-align: center;
     transition: var(--transition);
@@ -431,7 +401,7 @@ h2 {
 
 .timeline-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    box-shadow: var(--shadow-hover);
 }
 
 .timeline-card h3 {
@@ -484,12 +454,11 @@ h2 {
 
 .timeline-content {
     background: var(--dark-bg);
-    color: white;
+    color: var(--text-light);
     padding: 24px 32px;
     border-radius: 18px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.2);
     border: 2px solid var(--secondary-color);
-    position: relative;
 }
 
 .timeline-item.left .timeline-content {
@@ -546,7 +515,7 @@ h2 {
     min-width: 300px;
     max-width: 400px;
     background: white;
-    border-radius: 12px;
+    border-radius: var(--radius);
     overflow: hidden;
     box-shadow: var(--shadow);
     transition: var(--transition);
@@ -554,7 +523,7 @@ h2 {
 
 .projeto-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    box-shadow: var(--shadow-hover);
 }
 
 .projeto-card img {
@@ -595,7 +564,7 @@ h2 {
 /* ===== FOOTER ===== */
 .main-footer {
     background: var(--dark-bg);
-    color: white;
+    color: var(--text-light);
     padding: 60px 0 30px;
     margin-top: 80px;
 }
@@ -643,7 +612,7 @@ h2 {
 }
 
 .footer-nav a {
-    color: white;
+    color: var(--text-light);
     text-decoration: none;
     font-weight: 500;
     transition: var(--transition);
@@ -658,7 +627,7 @@ h2 {
     font-size: 0.9rem;
 }
 
-/* ===== RESPONSIVE DESIGN ===== */
+/* ===== RESPONSIVO ===== */
 @media (max-width: 992px) {
     .hero-content {
         flex-direction: column;
@@ -670,10 +639,7 @@ h2 {
         display: none;
     }
     
-    .hero-buttons {
-        justify-content: center;
-    }
-    
+    .hero-buttons,
     .hero-social {
         justify-content: center;
     }
@@ -688,19 +654,13 @@ h2 {
         display: none;
     }
     
-    .mobile-menu.active {
-        display: block;
-    }
-    
     .timeline::before {
         left: 20px;
     }
     
-    .timeline-item,
-    .timeline-item.left,
-    .timeline-item.right {
+    .timeline-item {
         width: 100%;
-        left: 0;
+        left: 0 !important;
         padding-left: 60px;
         padding-right: 20px;
         text-align: left;
@@ -731,20 +691,14 @@ h2 {
         align-items: center;
     }
     
-    .habilidades-container {
-        flex-direction: column;
-    }
-    
-    .timeline-card {
-        min-width: 100%;
-    }
-    
-    .projeto-card {
-        min-width: 100%;
-    }
-    
+    .habilidades-container,
     .footer-nav {
         flex-direction: column;
         gap: 15px;
+    }
+    
+    .timeline-card,
+    .projeto-card {
+        min-width: 100%;
     }
 }
